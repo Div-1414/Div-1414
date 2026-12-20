@@ -45,11 +45,11 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/stats-light.svg">
-  <img alt="Portfolio Overview: 12 public repositories, 7 selected portfolio projects (1 Data Analytics, 6 Web Applications), 4 stars earned, 0 followers." src="assets/statistics/stats-light.svg" width="100%">
+  <img alt="Portfolio Overview: 13 public repositories, 7 selected portfolio projects (1 Data Analytics, 6 Web Applications), 4 stars earned, 0 followers." src="assets/statistics/stats-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Public repositories: <strong>12</strong> &middot; Selected portfolio: <strong>7</strong> (Data Analytics: <strong>1</strong>, Web Apps: <strong>6</strong>) &middot; Stars: <strong>4</strong> &middot; Followers: <strong>0</strong><br>Public repository counts include all public repositories on the account. Selected portfolio counts include only categorized non-fork repositories and exclude the profile repository.</sub>
+<sub>Public repositories: <strong>13</strong> &middot; Selected portfolio: <strong>7</strong> (Data Analytics: <strong>1</strong>, Web Apps: <strong>6</strong>) &middot; Stars: <strong>4</strong> &middot; Followers: <strong>0</strong><br>Public repository counts include all public repositories on the account. Selected portfolio counts include only categorized non-fork repositories and exclude the profile repository.</sub>
 
 ## Data Analytics Projects
 
@@ -76,11 +76,11 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/activity-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/activity-light.svg">
-  <img alt="Contribution activity: 36 contributions in the last year, 12 active days, 0 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
+  <img alt="Contribution activity: 36 contributions in the last year, 12 active days, 1 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Last 12 months: <strong>36</strong> contributions &middot; <strong>12</strong> active days &middot; Current streak: <strong>0d</strong> &middot; Longest streak: <strong>4d</strong></sub>
+<sub>Last 12 months: <strong>36</strong> contributions &middot; <strong>12</strong> active days &middot; Current streak: <strong>1d</strong> &middot; Longest streak: <strong>4d</strong></sub>
 
 <p align="center">
 <picture>

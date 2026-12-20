@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "contribution_source": "public_html",
+  "contribution_source": "graphql",
   "managed_files": [
     "assets/animations/snake-dark.svg",
     "assets/animations/snake-light.svg",
@@ -56,7 +56,7 @@
     ]
   },
   "stats": {
-    "public_repos": 12,
+    "public_repos": 13,
     "selected_portfolio_projects": 7,
     "data_analytics_projects": 1,
     "web_applications": 6,
@@ -64,7 +64,7 @@
     "followers": 0,
     "total_contributions": 36,
     "active_days": 12,
-    "current_streak": 0,
+    "current_streak": 1,
     "longest_streak": 4
   }
 }
