@@ -6,10 +6,11 @@ Strict integrity guarantees:
 - Requires exact repository-count agreement between user endpoint and repo listing
   (retries both endpoints within a bounded budget on transient disagreement).
 - Detects pagination loops and max_pages truncation.
-- Never silently swallows language or contribution calendar failures.
-- Never guesses exact contribution counts from heatmap intensity levels (0..4).
-- Validates GraphQL & public HTML calendars for date format, uniqueness,
-  contiguity, full 1-year coverage (allowing partial boundary weeks), and totals.
+- Never silently swallows language failures or GraphQL errors (logs sanitized reasons).
+- Uses explicit UTC annual ISO date ranges for GraphQL contributionsCollection.
+- Reconciles public HTML headers against exact trailing 365/366-day windows when
+  leading partial boundary weeks are present — zero arbitrary tolerance.
+- Never fabricates or guesses contribution counts from heatmap intensity (0..4).
 """
 
 from __future__ import annotations
@@ -18,26 +19,39 @@ import html as html_lib
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 GITHUB_API_BASE = "https://api.github.com"
 GITHUB_GRAPHQL_URL = "https://api.github.com/graphql"
-USER_AGENT = "Div-1414-Profile-README-Automation/1.2"
+USER_AGENT = "Div-1414-Profile-README-Automation/1.3"
 DEFAULT_TIMEOUT = 20
 MAX_RETRIES = 3
 MAX_RETRY_BUDGET_SECONDS = 30.0
-MIN_CALENDAR_DAYS = 364
+MIN_CALENDAR_DAYS = 365
 MAX_CALENDAR_DAYS = 373
 
 
 class GitHubFetchError(RuntimeError):
     """Raised when complete, verified GitHub data cannot be retrieved safely."""
+
+
+def _sanitize_error_message(message: str) -> str:
+    """Redact potential token or Authorization fragments before logging."""
+    cleaned = str(message or "")
+    cleaned = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+", r"\1[REDACTED]", cleaned)
+    cleaned = re.sub(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]+\b", "[REDACTED_TOKEN]", cleaned)
+    cleaned = re.sub(r"\bgithub_pat_[A-Za-z0-9_]+\b", "[REDACTED_TOKEN]", cleaned)
+    env_tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if len(env_tok) >= 8 and env_tok in cleaned:
+        cleaned = cleaned.replace(env_tok, "[REDACTED_TOKEN]")
+    return cleaned
 
 
 def _build_headers(token: str | None = None, accept: str = "application/vnd.github+json") -> dict[str, str]:
@@ -285,16 +299,36 @@ def fetch_language_totals(
     return dict(sorted(totals.items(), key=lambda kv: (-kv[1], kv[0].lower())))
 
 
+def _expected_annual_range(reference_date: date | None = None) -> tuple[date, date]:
+    end = reference_date or datetime.now(timezone.utc).date()
+    start = end - timedelta(days=364)
+    return start, end
+
+
 def validate_contributions_calendar(
     contributions: dict[str, Any],
     *,
     require_full_year: bool = True,
+    expected_from: date | None = None,
+    expected_to: date | None = None,
 ) -> None:
-    """Strictly validate contribution calendar dates, uniqueness, contiguity, and totals."""
+    """Strictly validate contribution calendar dates, uniqueness, contiguity, and totals.
+
+    Reconciliation rules (zero arbitrary tolerance):
+    - GraphQL: sum of exact daily counts MUST equal totalContributions exactly.
+      If explicit expected_from/expected_to are provided, calendar bounds must match.
+    - public_html:
+      * If len(days) <= 366: sum of daily counts MUST equal header total exactly.
+      * If len(days) > 366 (leading Sunday-aligned partial boundary week, 367..373 days):
+        header total MUST equal the exact sum of either the trailing 365-day window
+        OR the trailing 366-day (leap-year) window. Otherwise reject as mismatched.
+    """
     if not isinstance(contributions, dict):
         raise GitHubFetchError("Contributions payload must be an object.")
     if contributions.get("errors"):
-        raise GitHubFetchError(f"Contributions response contains errors: {contributions['errors']}")
+        raise GitHubFetchError(
+            f"Contributions response contains errors: {_sanitize_error_message(str(contributions['errors']))}"
+        )
 
     source = str(contributions.get("source") or "").strip().lower()
     if source not in ("graphql", "public_html"):
@@ -312,9 +346,8 @@ def validate_contributions_calendar(
     if not isinstance(raw_days, list) or not raw_days:
         raise GitHubFetchError("Contributions calendar has no daily entries.")
 
-    parsed_dates = []
+    ordered_pairs: list[tuple[date, int]] = []
     seen_dates: set[str] = set()
-    sum_counts = 0
 
     for entry in raw_days:
         if not isinstance(entry, dict):
@@ -339,14 +372,15 @@ def validate_contributions_calendar(
         if cnt > 0 and lvl == 0:
             raise GitHubFetchError(f"Inconsistent positive count with level 0 on {ds}.")
 
-        parsed_dates.append(dt)
-        sum_counts += cnt
+        ordered_pairs.append((dt, cnt))
 
-    parsed_dates.sort()
-    # Verify contiguous daily sequence (no missing days inside calendar range)
+    ordered_pairs.sort(key=lambda pair: pair[0])
+    parsed_dates = [pair[0] for pair in ordered_pairs]
+    ordered_counts = [pair[1] for pair in ordered_pairs]
+    sum_counts = sum(ordered_counts)
+
     for i in range(1, len(parsed_dates)):
-        gap = (parsed_dates[i] - parsed_dates[i - 1]).days
-        if gap != 1:
+        if (parsed_dates[i] - parsed_dates[i - 1]).days != 1:
             raise GitHubFetchError(
                 f"Contribution calendar has a date gap between {parsed_dates[i - 1]} and {parsed_dates[i]}."
             )
@@ -358,31 +392,52 @@ def validate_contributions_calendar(
                 f"expected {MIN_CALENDAR_DAYS}..{MAX_CALENDAR_DAYS} days (including partial boundary weeks)."
             )
 
-    # Exact total checks:
-    # - GraphQL calendar always matches totalContributions exactly.
-    # - public_html header covers the trailing 365-day window while the grid renders up to 371 cells,
-    #   so sum_counts may exceed header only when len(days) > 365 (partial leading boundary week).
+    if expected_from is not None and parsed_dates[0] > expected_from:
+        raise GitHubFetchError(
+            f"Contributions calendar starts late ({parsed_dates[0]} > requested {expected_from})."
+        )
+    if expected_to is not None and parsed_dates[-1] < expected_to:
+        raise GitHubFetchError(
+            f"Contributions calendar ends early ({parsed_dates[-1]} < requested {expected_to})."
+        )
+
     if source == "graphql":
         if sum_counts != total:
             raise GitHubFetchError(
                 f"GraphQL contributions mismatch: totalContributions={total}, sum of days={sum_counts}."
             )
     else:
-        if sum_counts < total:
-            raise GitHubFetchError(
-                f"Contributions total mismatch: header reports {total}, cells sum to {sum_counts}."
-            )
-        if len(parsed_dates) <= 365 and sum_counts != total:
-            raise GitHubFetchError(
-                f"Contributions total mismatch: header reports {total}, 365-day cells sum to {sum_counts}."
-            )
+        if len(ordered_counts) <= 366:
+            if sum_counts != total:
+                raise GitHubFetchError(
+                    f"Contributions total mismatch: header reports {total}, cells sum to {sum_counts}."
+                )
+        else:
+            # Leading partial boundary week (367..373 days): header must match an exact trailing 365- or 366-day window
+            trailing_365 = sum(ordered_counts[-365:])
+            trailing_366 = sum(ordered_counts[-366:])
+            if total != trailing_365 and total != trailing_366:
+                raise GitHubFetchError(
+                    f"Contributions total mismatch: header reports {total}, cells sum to {sum_counts} "
+                    f"(trailing 365d={trailing_365}, trailing 366d={trailing_366})."
+                )
 
 
-def _fetch_contributions_graphql(username: str, token: str) -> dict[str, Any]:
+def _fetch_contributions_graphql(
+    username: str,
+    token: str,
+    *,
+    from_date: date | None = None,
+    to_date: date | None = None,
+) -> dict[str, Any]:
+    req_from, req_to = (from_date, to_date) if (from_date and to_date) else _expected_annual_range()
+    from_iso = f"{req_from.isoformat()}T00:00:00Z"
+    to_iso = f"{req_to.isoformat()}T23:59:59Z"
+
     query = """
-    query($login: String!) {
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
       user(login: $login) {
-        contributionsCollection {
+        contributionsCollection(from: $from, to: $to) {
           contributionCalendar {
             totalContributions
             weeks {
@@ -404,7 +459,9 @@ def _fetch_contributions_graphql(username: str, token: str) -> dict[str, Any]:
         "THIRD_QUARTILE": 3,
         "FOURTH_QUARTILE": 4,
     }
-    payload = json.dumps({"query": query, "variables": {"login": username}}).encode("utf-8")
+    payload = json.dumps(
+        {"query": query, "variables": {"login": username, "from": from_iso, "to": to_iso}}
+    ).encode("utf-8")
     req = urllib.request.Request(
         GITHUB_GRAPHQL_URL,
         data=payload,
@@ -414,13 +471,32 @@ def _fetch_contributions_graphql(username: str, token: str) -> dict[str, Any]:
     try:
         with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="replace")[:240]
+        except Exception:
+            pass
+        raise GitHubFetchError(
+            f"GraphQL HTTP {exc.code}: {_sanitize_error_message(body or exc.reason)}"
+        ) from exc
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
-        raise GitHubFetchError(f"GraphQL contributions request failed: {exc}") from exc
+        raise GitHubFetchError(f"GraphQL request failed: {_sanitize_error_message(str(exc))}") from exc
 
     if not isinstance(data, dict):
         raise GitHubFetchError("Invalid GraphQL contributions payload.")
     if data.get("errors"):
-        raise GitHubFetchError(f"GraphQL contributions returned errors: {data['errors']}")
+        err_msgs = []
+        for item in data["errors"]:
+            if isinstance(item, dict):
+                etype = item.get("type", "")
+                emsg = item.get("message", "")
+                err_msgs.append(f"{etype}: {emsg}" if etype else str(emsg))
+            else:
+                err_msgs.append(str(item))
+        raise GitHubFetchError(
+            f"GraphQL errors ({'; '.join(_sanitize_error_message(m) for m in err_msgs)})"
+        )
 
     cal = (
         (data.get("data") or {})
@@ -441,10 +517,17 @@ def _fetch_contributions_graphql(username: str, token: str) -> dict[str, Any]:
     parsed = {
         "source": "graphql",
         "exact": True,
+        "from": req_from.isoformat(),
+        "to": req_to.isoformat(),
         "total_contributions": int(cal.get("totalContributions", -1)),
         "days": sorted(days, key=lambda d: d["date"]),
     }
-    validate_contributions_calendar(parsed, require_full_year=True)
+    validate_contributions_calendar(
+        parsed,
+        require_full_year=True,
+        expected_from=req_from,
+        expected_to=req_to,
+    )
     return parsed
 
 
@@ -507,17 +590,47 @@ def parse_contributions_html(raw_html: str, *, require_full_year: bool = True) -
     return parsed
 
 
-def fetch_contributions(username: str, token: str | None = None) -> dict[str, Any]:
+def fetch_contributions(
+    username: str,
+    token: str | None = None,
+    *,
+    max_attempts: int = 2,
+    retry_delay: float = 1.5,
+) -> dict[str, Any]:
+    """Fetch verified contributions (GraphQL preferred with sanitized diagnostics, then HTML)."""
+    graphql_reason: str | None = None
     if token:
         try:
             return _fetch_contributions_graphql(username, token)
-        except GitHubFetchError:
-            # Fall back to exact public HTML parser only if GraphQL fails transiently
-            pass
+        except GitHubFetchError as exc:
+            graphql_reason = _sanitize_error_message(str(exc))
+            print(
+                f"[WARN] GraphQL contributions unavailable ({graphql_reason}); "
+                "falling back to public contributions HTML.",
+                file=sys.stderr,
+            )
+
     safe_user = urllib.parse.quote(username, safe="")
     url = f"https://github.com/users/{safe_user}/contributions"
-    raw_html, _ = _http_get_text(url, {"User-Agent": USER_AGENT}, timeout=DEFAULT_TIMEOUT)
-    return parse_contributions_html(raw_html, require_full_year=True)
+    last_html_err: GitHubFetchError | None = None
+    deadline = time.monotonic() + MAX_RETRY_BUDGET_SECONDS
+
+    for attempt in range(max_attempts):
+        try:
+            raw_html, _ = _http_get_text(url, {"User-Agent": USER_AGENT}, timeout=DEFAULT_TIMEOUT)
+            return parse_contributions_html(raw_html, require_full_year=True)
+        except GitHubFetchError as exc:
+            last_html_err = exc
+            remaining = deadline - time.monotonic()
+            if attempt < max_attempts - 1 and remaining > retry_delay:
+                time.sleep(retry_delay)
+                continue
+            break
+
+    detail = _sanitize_error_message(str(last_html_err))
+    if graphql_reason:
+        raise GitHubFetchError(f"GraphQL failed ({graphql_reason}); HTML failed ({detail})")
+    raise GitHubFetchError(detail)
 
 
 def build_empty_contributions(reference_date: datetime | None = None) -> dict[str, Any]:
@@ -579,20 +692,40 @@ def fetch_user_and_repos_consistent(
     raise last_err or GitHubFetchError("Failed fetching consistent user and repository counts.")
 
 
-def fetch_all_data(username: str, profile_repo: str, token: str | None = None) -> dict[str, Any]:
+def fetch_all_data(
+    username: str,
+    profile_repo: str,
+    token: str | None = None,
+    *,
+    allow_missing_contributions: bool = False,
+) -> dict[str, Any]:
     token = token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or None
     user, repos = fetch_user_and_repos_consistent(username, token=token)
     languages = fetch_language_totals(repos, profile_repo=profile_repo, token=token)
-    contributions = fetch_contributions(username, token=token)
 
-    payload = {
+    contributions: dict[str, Any] | None
+    contribution_error: str | None = None
+    try:
+        contributions = fetch_contributions(username, token=token)
+    except GitHubFetchError as exc:
+        if not allow_missing_contributions:
+            raise
+        contributions = None
+        contribution_error = _sanitize_error_message(str(exc))
+
+    payload: dict[str, Any] = {
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "user": user,
         "repositories": repos,
         "languages": languages,
         "contributions": contributions,
     }
-    validate_snapshot_integrity(payload, require_full_year=True)
+    if contribution_error:
+        payload["contribution_error"] = contribution_error
+    if contributions is not None:
+        validate_snapshot_integrity(payload, require_full_year=True)
+    else:
+        verify_repo_count_consistency(user, repos)
     return payload
 
 

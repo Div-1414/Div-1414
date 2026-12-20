@@ -947,8 +947,10 @@ def resolve_social_meta(kind: str, custom_label: str = "") -> tuple[str, str, st
 def generate_all_assets(
     profile: dict[str, Any],
     stats: dict[str, Any],
-    contributions: dict[str, Any],
+    contributions: dict[str, Any] | None,
     output_dir: Path,
+    *,
+    skip_contribution_assets: bool = False,
 ) -> dict[str, Any]:
     assets_dir = output_dir / "assets"
     stats_dir = assets_dir / "statistics"
@@ -969,17 +971,18 @@ def generate_all_assets(
         _write_svg(kpi_path, build_stats_svg(stats, profile, mode))
         generated_files.append(kpi_path)
 
-        act_path = stats_dir / f"activity-{mode}.svg"
-        _write_svg(act_path, build_activity_svg(stats, contributions, profile, mode))
-        generated_files.append(act_path)
+        if not skip_contribution_assets and contributions is not None:
+            act_path = stats_dir / f"activity-{mode}.svg"
+            _write_svg(act_path, build_activity_svg(stats, contributions, profile, mode))
+            generated_files.append(act_path)
+
+            snake_path = anim_dir / f"snake-{mode}.svg"
+            _write_svg(snake_path, build_snake_svg(contributions, profile, mode))
+            generated_files.append(snake_path)
 
         lang_path = stats_dir / f"languages-{mode}.svg"
         _write_svg(lang_path, build_languages_svg(stats, profile, mode))
         generated_files.append(lang_path)
-
-        snake_path = anim_dir / f"snake-{mode}.svg"
-        _write_svg(snake_path, build_snake_svg(contributions, profile, mode))
-        generated_files.append(snake_path)
 
     skill_refs: dict[str, dict[str, str]] = {}
     skills_cfg = (profile.get("skills") or {}).get("categories") or []

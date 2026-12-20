@@ -51,6 +51,51 @@ from scripts.validate import (
 MANIFEST_REL = "assets/manifest.json"
 CACHE_REL = ".cache/github_data.json"
 ALLOWED_CLEANUP_PREFIXES = ("assets/icons/skill-", "assets/icons/social-")
+CONTRIBUTION_SVG_RELS = (
+    "assets/statistics/activity-light.svg",
+    "assets/statistics/activity-dark.svg",
+    "assets/animations/snake-light.svg",
+    "assets/animations/snake-dark.svg",
+)
+
+
+def _load_previous_verified_contributions(target_dir: Path) -> dict[str, Any] | None:
+    """Load previously committed, verified contribution stats & SVG paths (works without .cache)."""
+    manifest_path = target_dir / MANIFEST_REL
+    if not manifest_path.exists():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(manifest, dict):
+        return None
+
+    source = str(manifest.get("contribution_source") or "").strip().lower()
+    if source not in ("graphql", "public_html"):
+        return None
+    mstats = manifest.get("stats")
+    if not isinstance(mstats, dict):
+        return None
+
+    required_ints = ("total_contributions", "active_days", "current_streak", "longest_streak")
+    parsed_stats: dict[str, int] = {}
+    for key in required_ints:
+        val = mstats.get(key)
+        if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+            return None
+        parsed_stats[key] = val
+
+    for rel in CONTRIBUTION_SVG_RELS:
+        svg_path = target_dir / rel
+        if not svg_path.exists() or validate_svg_file(svg_path):
+            return None
+
+    return {
+        "source": source,
+        "stats": parsed_stats,
+        "svg_rels": list(CONTRIBUTION_SVG_RELS),
+    }
 
 
 def _picture_block(light_src: str, dark_src: str, alt: str, width: str | None = "100%") -> str:
@@ -469,14 +514,37 @@ def generate_profile(
             raise GitHubFetchError(f"Offline mode requested, but snapshot not found: {cache_path}")
         data = load_snapshot(cache_path, require_full_year=require_full_year)
     else:
-        data = fetch_all_data(username=username, profile_repo=profile_repo)
-        validate_snapshot_integrity(data, require_full_year=True)
+        data = fetch_all_data(
+            username=username,
+            profile_repo=profile_repo,
+            allow_missing_contributions=True,
+        )
         fetched_live = True
 
     user = data["user"]
     repositories = data["repositories"]
     languages = data["languages"]
-    contributions = data["contributions"]
+    contributions = data.get("contributions")
+    contributions_preserved = False
+    preserved_contrib: dict[str, Any] | None = None
+
+    if contributions is None:
+        reason = str(data.get("contribution_error") or "Contribution data unavailable")
+        preserved_contrib = _load_previous_verified_contributions(target_dir)
+        if preserved_contrib is None:
+            raise GitHubFetchError(
+                f"Contribution data could not be verified ({reason}) and no previously verified "
+                "contribution assets/statistics exist to preserve."
+            )
+        contributions_preserved = True
+        print(
+            f"[WARN] Contribution data could not be verified ({reason}). "
+            "Preserving previously verified contribution statistics, activity SVGs, snake SVGs, "
+            "and README text while updating independently verified repository and language data.",
+            file=sys.stderr,
+        )
+    else:
+        validate_snapshot_integrity(data, require_full_year=True) if fetched_live else None
 
     classified = classify_repositories(
         repositories=repositories,
@@ -489,9 +557,12 @@ def generate_profile(
         repositories=repositories,
         classified=classified,
         languages=languages,
-        contributions=contributions,
+        contributions=contributions if contributions is not None else {"source": "preserved", "days": []},
         profile_repo=profile_repo,
     )
+    if contributions_preserved and preserved_contrib is not None:
+        stats.update(preserved_contrib["stats"])
+        stats["contribution_source"] = preserved_contrib["source"]
 
     prev_managed_icons: set[str] = set()
     if manifest_path.exists():
@@ -510,7 +581,17 @@ def generate_profile(
             stats=stats,
             contributions=contributions,
             output_dir=staging_dir,
+            skip_contribution_assets=contributions_preserved,
         )
+
+        # When preserving contributions, copy exact previously verified SVGs into staging
+        if contributions_preserved and preserved_contrib is not None:
+            for rel in preserved_contrib["svg_rels"]:
+                src_svg = target_dir / rel
+                dst_svg = staging_dir / rel
+                dst_svg.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src_svg, dst_svg)
+                asset_result["files"].append(dst_svg)
 
         svg_errors: list[str] = []
         for svg_path in asset_result["files"]:
@@ -543,7 +624,7 @@ def generate_profile(
         # Strictly deterministic manifest (no fetched_at timestamp — avoids timestamp-only diffs!)
         manifest_payload = {
             "schema_version": 1,
-            "contribution_source": str(contributions.get("source") or ""),
+            "contribution_source": str(stats["contribution_source"]),
             "managed_files": managed_asset_rels,
             "projects": {
                 "data_analytics": [{"name": r["name"], "url": r["url"]} for r in classified["data_analytics"]],
@@ -574,12 +655,13 @@ def generate_profile(
         obsolete_rels = sorted(prev_managed_icons - new_icon_rels)
 
         all_managed = ["README.md", MANIFEST_REL] + managed_asset_rels
+        # Only update .cache when live contribution data was fully verified
         _commit_staged_outputs(
             staging_dir=staging_dir,
             target_dir=target_dir,
             managed_rels=all_managed,
             obsolete_rels=obsolete_rels,
-            cache_payload=data if fetched_live else None,
+            cache_payload=data if (fetched_live and not contributions_preserved) else None,
         )
 
     return {
@@ -587,6 +669,7 @@ def generate_profile(
         "readme_changed": readme_changed,
         "svg_count": len(asset_result["files"]),
         "obsolete_removed": obsolete_rels,
+        "contributions_preserved": contributions_preserved,
         "stats": stats,
         "classified": classified,
     }
@@ -641,6 +724,7 @@ def main() -> int:
         return 1
 
     stats = result["stats"]
+    contrib_state = "preserved" if result.get("contributions_preserved") else stats["contribution_source"]
     print(
         f"[OK] Generated {result['readme_path']} (changed={result['readme_changed']}, "
         f"svgs={result['svg_count']}, obsolete_removed={len(result['obsolete_removed'])})"
@@ -649,7 +733,7 @@ def main() -> int:
         f"     Public repos: {stats['public_repos']} | Portfolio: {stats['selected_portfolio_projects']} "
         f"(Data Analytics: {stats['data_analytics_projects']}, Web Apps: {stats['web_applications']}) | "
         f"Stars: {stats['total_stars']} | Followers: {stats['followers']} | "
-        f"Contributions (1y): {stats['total_contributions']} ({stats['contribution_source']})"
+        f"Contributions (1y): {stats['total_contributions']} ({contrib_state})"
     )
     return 0
 

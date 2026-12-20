@@ -21,8 +21,10 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.classify_repositories import classify_repositories
 from scripts.fetch_github_data import (
     GitHubFetchError,
+    _sanitize_error_message,
     fetch_all_data,
     fetch_all_public_repos,
+    fetch_contributions,
     fetch_language_totals,
     fetch_user_and_repos_consistent,
     parse_contributions_html,
@@ -404,6 +406,27 @@ class TestDataIntegrityAndAtomicity(unittest.TestCase):
                 {"source": "graphql", "exact": True, "total_contributions": 36, "days": [{"date": "2026-12-20", "count": 0, "level": 0}]},
                 require_full_year=True,
             )
+        # Header 39, calendar sum 35 on 365-day window must FAIL
+        c_39_35 = _full_year_calendar(num_days=365, active_map={100: (35, 4)}, source="public_html")
+        c_39_35["total_contributions"] = 39
+        with self.assertRaises(GitHubFetchError):
+            validate_contributions_calendar(c_39_35, require_full_year=True)
+        # Header smaller than calendar sum on 365-day window must FAIL
+        c_30_35 = _full_year_calendar(num_days=365, active_map={100: (35, 4)}, source="public_html")
+        c_30_35["total_contributions"] = 30
+        with self.assertRaises(GitHubFetchError):
+            validate_contributions_calendar(c_30_35, require_full_year=True)
+        # Valid 371-day leading partial boundary week: leading 6 days have 4, trailing 365 days have 36, header=36
+        valid_bw = _full_year_calendar(num_days=371, active_map={2: (4, 2), 100: (36, 4)}, source="public_html")
+        valid_bw["total_contributions"] = 36
+        validate_contributions_calendar(valid_bw, require_full_year=True)
+        # Invalid 371-day boundary week: header=36, leading=4, trailing 365=32 (total=36, compensated across boundary!)
+        bad_bw = _full_year_calendar(num_days=371, active_map={2: (4, 2), 100: (32, 4)}, source="public_html")
+        bad_bw["total_contributions"] = 36
+        with self.assertRaises(GitHubFetchError):
+            validate_contributions_calendar(bad_bw, require_full_year=True)
+        # Valid 366-day leap-year window
+        validate_contributions_calendar(_full_year_calendar(num_days=366, active_map={5: (2, 1)}, source="public_html"), require_full_year=True)
         # Duplicate date must FAIL
         dup_cal = _full_year_calendar(num_days=365)
         dup_cal["days"][1]["date"] = dup_cal["days"][0]["date"]
@@ -419,8 +442,99 @@ class TestDataIntegrityAndAtomicity(unittest.TestCase):
         bad_tot["total_contributions"] = 99
         with self.assertRaises(GitHubFetchError):
             validate_contributions_calendar(bad_tot, require_full_year=True)
-        # Legitimate 371-day partial boundary week passes
-        validate_contributions_calendar(_full_year_calendar(num_days=371, active_map={5: (2, 1)}), require_full_year=True)
+
+    def test_graphql_failure_logs_sanitized_warning_and_falls_back_to_html(self) -> None:
+        import io
+        from contextlib import redirect_stderr
+
+        valid_html_cal = _full_year_calendar(num_days=365, active_map={360: (4, 2)}, source="public_html")
+        stderr_buf = io.StringIO()
+        secret = "ghp_superSecretTokenValue123456"
+        self.assertNotIn(secret, _sanitize_error_message(f"Bearer {secret} failed"))
+
+        with mock.patch("scripts.fetch_github_data._fetch_contributions_graphql", side_effect=GitHubFetchError(f"Resource not accessible by integration ({secret})")), \
+             mock.patch("scripts.fetch_github_data._http_get_text", return_value=("<html></html>", {})), \
+             mock.patch("scripts.fetch_github_data.parse_contributions_html", return_value=valid_html_cal), \
+             redirect_stderr(stderr_buf):
+            res = fetch_contributions("Div-1414", token=secret, max_attempts=1)
+        self.assertEqual(res["source"], "public_html")
+        self.assertEqual(res["total_contributions"], 4)
+        log = stderr_buf.getvalue()
+        self.assertIn("GraphQL contributions unavailable", log)
+        self.assertNotIn(secret, log)
+
+    def test_both_contribution_sources_unavailable_raises_combined_error(self) -> None:
+        with mock.patch("scripts.fetch_github_data._fetch_contributions_graphql", side_effect=GitHubFetchError("GQL forbidden")), \
+             mock.patch("scripts.fetch_github_data._http_get_text", return_value=("<html></html>", {})), \
+             mock.patch("scripts.fetch_github_data.parse_contributions_html", side_effect=GitHubFetchError("header 39 vs sum 35")):
+            with self.assertRaises(GitHubFetchError) as ctx:
+                fetch_contributions("Div-1414", token="dummy-token", max_attempts=1, retry_delay=0.01)
+            msg = str(ctx.exception)
+            self.assertIn("GQL forbidden", msg)
+            self.assertIn("header 39 vs sum 35", msg)
+
+    def test_repo_updates_proceed_on_fresh_runner_while_preserving_contributions_then_recover(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            # Step 1: initial verified build (creates committed outputs)
+            repos_v1 = [
+                _repo("Meridian-Retail-Analytics", repo_id=1, topics=["data-analytics", "featured"], stars=1),
+                _repo("InsightFlow", repo_id=2, topics=["web-app"], stars=1),
+            ]
+            snap_v1 = _sample_snapshot(repos_v1, followers=2)
+            with mock.patch("scripts.generate_readme.fetch_all_data", return_value=snap_v1):
+                generate_profile(REPO_ROOT, output_dir=out_dir)
+
+            # Simulate fresh GitHub Actions runner: delete .cache/ completely!
+            shutil.rmtree(out_dir / ".cache", ignore_errors=True)
+            prev_activity_light = (out_dir / "assets/statistics/activity-light.svg").read_bytes()
+            prev_activity_dark = (out_dir / "assets/statistics/activity-dark.svg").read_bytes()
+            prev_snake_light = (out_dir / "assets/animations/snake-light.svg").read_bytes()
+            prev_snake_dark = (out_dir / "assets/animations/snake-dark.svg").read_bytes()
+
+            # Step 2: contribution verification fails, BUT a new analytics repo is added
+            repos_v2 = repos_v1 + [_repo("Sales-Profit-Dashboard", repo_id=3, topics=["data-analytics"], stars=2)]
+            partial_live = {
+                "fetched_at": "2026-12-20T14:00:00Z",
+                "user": {"login": "Div-1414", "followers": 2, "following": 1, "public_repos": 3},
+                "repositories": repos_v2,
+                "languages": {"Python": 8000, "JavaScript": 3000},
+                "contributions": None,
+                "contribution_error": "Contributions total mismatch: header reports 39, cells sum to 35.",
+            }
+            with mock.patch("scripts.generate_readme.fetch_all_data", return_value=partial_live):
+                res2 = generate_profile(REPO_ROOT, output_dir=out_dir)
+
+            self.assertTrue(res2["contributions_preserved"])
+            self.assertEqual(res2["stats"]["data_analytics_projects"], 2)
+            self.assertEqual(res2["stats"]["total_contributions"], 10)  # preserved from v1!
+            md2 = (out_dir / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Sales-Profit-Dashboard", md2)
+            self.assertIn("<strong>10</strong> contributions", md2)
+            # Contribution SVGs preserved byte-for-byte!
+            self.assertEqual((out_dir / "assets/statistics/activity-light.svg").read_bytes(), prev_activity_light)
+            self.assertEqual((out_dir / "assets/statistics/activity-dark.svg").read_bytes(), prev_activity_dark)
+            self.assertEqual((out_dir / "assets/animations/snake-light.svg").read_bytes(), prev_snake_light)
+            self.assertEqual((out_dir / "assets/animations/snake-dark.svg").read_bytes(), prev_snake_dark)
+            # Cache NOT poisoned with unverified data
+            self.assertFalse((out_dir / ".cache").exists())
+
+            # Step 3: contribution source recovers -> updates assets & text cleanly
+            snap_v3 = _sample_snapshot(repos_v2, followers=3)
+            snap_v3["contributions"] = _full_year_calendar(num_days=365, active_map={360: (12, 3), 362: (8, 2)})
+            with mock.patch("scripts.generate_readme.fetch_all_data", return_value=snap_v3):
+                res3 = generate_profile(REPO_ROOT, output_dir=out_dir)
+            self.assertFalse(res3["contributions_preserved"])
+            self.assertEqual(res3["stats"]["total_contributions"], 20)
+            self.assertIn("<strong>20</strong> contributions", (out_dir / "README.md").read_text(encoding="utf-8"))
+
+            # Step 4: fresh empty directory with NO prior assets and NO contribution data MUST fail safely
+            with tempfile.TemporaryDirectory() as empty_tmp:
+                empty_dir = Path(empty_tmp)
+                with mock.patch("scripts.generate_readme.fetch_all_data", return_value=partial_live):
+                    with self.assertRaises(GitHubFetchError):
+                        generate_profile(REPO_ROOT, output_dir=empty_dir)
+                self.assertFalse((empty_dir / "README.md").exists())
 
     def test_repo_count_mismatch_of_one_rejected_and_retried(self) -> None:
         with self.assertRaises(GitHubFetchError):
@@ -650,6 +764,10 @@ class TestSkillsAssetsWorkflowsAndConfig(unittest.TestCase):
         self.assertEqual(update_yml["jobs"]["test"]["permissions"], {"contents": "read"})
         self.assertEqual(update_yml["jobs"]["update-readme"]["permissions"], {"contents": "write"})
         self.assertEqual(update_yml["jobs"]["update-readme"]["needs"], "test")
+        self.assertIn("actions/checkout@v6", update_text)
+        self.assertIn("actions/setup-python@v6", update_text)
+        self.assertNotIn("actions/checkout@v4", update_text)
+        self.assertNotIn("actions/setup-python@v5", update_text)
         self.assertIn("0 */6 * * *", update_text)
         self.assertIn("workflow_dispatch", update_text)
         self.assertIn("[skip ci]", update_text)
@@ -658,6 +776,8 @@ class TestSkillsAssetsWorkflowsAndConfig(unittest.TestCase):
         anim_text = (wf_dir / "update-animations.yml").read_text(encoding="utf-8")
         anim_yml = yaml.safe_load(anim_text)
         self.assertEqual(anim_yml["permissions"], {"contents": "read"})
+        self.assertIn("actions/checkout@v6", anim_text)
+        self.assertNotIn("actions/checkout@v4", anim_text)
         self.assertNotIn("schedule", anim_text)
         self.assertIn("workflow_dispatch", anim_text)
         self.assertIn("platane_snk", anim_text)
