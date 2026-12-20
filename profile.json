@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "github": {
+    "username": "Div-1414",
+    "profile_repo": "Div-1414",
+    "profile_url": "https://github.com/Div-1414"
+  },
+  "identity": {
+    "full_name": "Divy Javiya",
+    "headline": "Data Analytics",
+    "subheadline": "Information Technology Engineering Student · Turning data into clear business insights",
+    "banner_taglines": [
+      "Data Analytics & Business Insights",
+      "Completed Microsoft Excel · Learning Tableau",
+      "Dashboards, Patterns & Problem Solving"
+    ],
+    "about_me": "I'm Divy Javiya, an Information Technology Engineering student currently pursuing a Data Analytics course. I have completed Microsoft Excel and am currently learning Tableau. I enjoy exploring data, building clear dashboards, and turning numbers into practical business insights — while also solving real-world problems through analysis and lightweight automation."
+  },
+  "personal_info": {
+    "education": "Information Technology Engineering Student",
+    "institution": "",
+    "location": "India",
+    "currently_learning": "Tableau",
+    "current_interests": "Data analysis, dashboards, business insights, and automation",
+    "career_objective": ""
+  },
+  "social_links": {
+    "github": "https://github.com/Div-1414",
+    "linkedin": "",
+    "email": "",
+    "resume": "",
+    "tableau_public": "",
+    "kaggle": "",
+    "portfolio": "",
+    "other": []
+  },
+  "ai_disclosure": "The web applications listed below were developed with the assistance of AI tools.",
+  "skills": {
+    "categories": [
+      {
+        "id": "data-analytics",
+        "name": "Data Analytics",
+        "visible": true,
+        "items": [
+          {
+            "name": "Microsoft Excel",
+            "icon": "excel"
+          }
+        ]
+      },
+      {
+        "id": "data-visualization",
+        "name": "Data Visualization",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "programming-languages",
+        "name": "Programming Languages",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "databases",
+        "name": "Databases",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "development-tools",
+        "name": "Development Tools",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "ai-tools",
+        "name": "AI Tools",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "currently-learning",
+        "name": "Currently Learning",
+        "visible": true,
+        "items": [
+          {
+            "name": "Tableau",
+            "icon": "tableau"
+          }
+        ]
+      }
+    ]
+  },
+  "sections": {
+    "banner": true,
+    "about": true,
+    "skills": true,
+    "statistics": true,
+    "data_analytics_projects": true,
+    "web_applications": true,
+    "activity": true,
+    "languages": true,
+    "snake": true,
+    "connect": true,
+    "footer": true
+  },
+  "theme": {
+    "preset": "meridian",
+    "snake_source": "local",
+    "accent_primary_light": "#2563EB",
+    "accent_secondary_light": "#0891B2",
+    "accent_emerald_light": "#059669",
+    "accent_primary_dark": "#3B82F6",
+    "accent_secondary_dark": "#22D3EE",
+    "accent_emerald_dark": "#10B981"
+  }
+}

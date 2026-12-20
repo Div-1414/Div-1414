@@ -1,0 +1,97 @@
+name: Update Profile README
+
+on:
+  # Run automatically every 6 hours
+  schedule:
+    - cron: "0 */6 * * *"
+
+  # Allow manual runs from the GitHub Actions tab
+  workflow_dispatch:
+
+  # Regenerate when configuration, template, scripts, tests, or this workflow change
+  push:
+    branches:
+      - main
+    paths:
+      - "profile.json"
+      - "projects.json"
+      - "README.template.md"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/update-profile.yml"
+
+# Least privilege by default; only the commit job requests contents: write
+permissions:
+  contents: read
+
+concurrency:
+  group: update-profile-readme
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run automated test suite
+        run: python -m unittest tests.test_profile_automation -v
+
+  update-readme:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Fetch live data, generate into staging, validate, and atomically update
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/generate_readme.py
+
+      - name: Validate final generated profile and SVG assets
+        run: python scripts/generate_readme.py --validate-only
+
+      - name: Commit and push only meaningful changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/
+          if git diff --cached --quiet; then
+            echo "No meaningful changes detected — skipping commit."
+          else
+            git commit -m "chore: update profile README and analytics assets [skip ci]"
+            git push
+          fi

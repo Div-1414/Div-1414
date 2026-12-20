@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 76" width="760" height="76" role="img" aria-label="Divy Javiya footer">
+  <defs>
+    <linearGradient id="waveGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="waveLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <clipPath id="footClip"><rect width="760" height="76" rx="12"/></clipPath>
+  </defs>
+  <style>
+    .foot-txt { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; }
+    .wave-drift { animation: waveShift 12s ease-in-out infinite alternate; }
+    @keyframes waveShift { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+    @media (prefers-reduced-motion: reduce) { .wave-drift { animation: none !important; transform: none !important; } }
+  </style>
+  <g clip-path="url(#footClip)">
+    <rect width="760" height="76" fill="#161B22"/>
+    <g class="wave-drift">
+      <path d="M-30 52 C120 34, 240 68, 380 50 C520 32, 640 66, 790 46 L790 76 L-30 76 Z" fill="url(#waveGradA)"/>
+      <path d="M-30 52 C120 34, 240 68, 380 50 C520 32, 640 66, 790 46" fill="none" stroke="url(#waveLine)" stroke-width="2" opacity="0.6"/>
+    </g>
+    <text x="380" y="28" text-anchor="middle" class="foot-txt" fill="#8B949E">DIVY JAVIYA · DATA ANALYTICS</text>
+  </g>
+  <rect x="0.5" y="0.5" width="759" height="75" rx="11.5" fill="none" stroke="#30363D" stroke-width="1"/>
+</svg>

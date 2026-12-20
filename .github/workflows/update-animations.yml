@@ -1,0 +1,68 @@
+name: Update External Contribution Snake (Optional)
+
+# Opt-in only: local SVG snake animation is the default and needs no extra branch.
+# Trigger manually after setting theme.snake_source to "platane_snk" in profile.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-profile-animations
+  cancel-in-progress: false
+
+jobs:
+  check-mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      enabled: ${{ steps.mode.outputs.enabled }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check whether platane_snk mode is enabled
+        id: mode
+        run: |
+          python3 -c "
+          import json
+          cfg = json.load(open('profile.json', encoding='utf-8'))
+          src = str((cfg.get('theme') or {}).get('snake_source') or 'local').lower()
+          print('enabled=' + ('true' if src == 'platane_snk' else 'false'))
+          " >> "$GITHUB_OUTPUT"
+
+  generate-snake:
+    needs: check-mode
+    if: ${{ needs.check-mode.outputs.enabled == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Platane/snk light and dark SVGs
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg
+            dist/github-snake-dark.svg?palette=github-dark
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push snake SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="Divy Javiya — Data Analytics">
+  <defs>
+    <linearGradient id="topBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#0891B2"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="glowBg" x1="60%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.08"/>
+      <stop offset="55%" stop-color="#0891B2" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.07"/>
+    </linearGradient>
+    <linearGradient id="lineMain" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#0891B2"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="areaFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0891B2" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="barGradA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0891B2" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="barGradB" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#0891B2" stop-opacity="0.35"/>
+    </linearGradient>
+    <clipPath id="frameClip"><rect x="0" y="0" width="760" height="220" rx="14"/></clipPath>
+    <clipPath id="chartClip"><rect x="470" y="24" width="268" height="172" rx="10"/></clipPath>
+  </defs>
+  <style>
+    .hero-name {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+    }
+    .hero-badge {
+      font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+    .tagline, .tagline-static {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .submeta {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      font-size: 12.5px;
+      font-weight: 400;
+    }
+    .dot-accent { animation: livePulse 2.6s ease-in-out infinite; }
+    .spline-draw { stroke-dasharray: 700; stroke-dashoffset: 0; animation: splineReveal 1.3s ease-out 1 both; }
+    .spline-flow { stroke-dasharray: 6 8; animation: dashFlow 9s linear infinite; }
+    .bar-pulse { transform-box: fill-box; transform-origin: bottom; animation: barBreathe 4.2s ease-in-out infinite; }
+    .node-pulse { animation: nodeGlow 3.6s ease-in-out infinite; }
+    @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes splineReveal { 0% { stroke-dashoffset: 700; opacity: 0.5; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes dashFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -56; } }
+    @keyframes barBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.86); } }
+    @keyframes nodeGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    @keyframes tagCycle { 0% { opacity: 1; transform: translateY(0); } 29.33% { opacity: 1; transform: translateY(0); } 33.33% { opacity: 0; transform: translateY(-4px); } 96% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: translateY(0); }} .tag-0 { opacity: 1; animation: tagCycle 12s ease-in-out 0s infinite; } .tag-1 { opacity: 0; animation: tagCycle 12s ease-in-out 4s infinite; } .tag-2 { opacity: 0; animation: tagCycle 12s ease-in-out 8s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .dot-accent, .spline-draw, .spline-flow, .bar-pulse, .node-pulse, .tagline { animation: none !important; }
+      .spline-draw { stroke-dashoffset: 0 !important; }
+      .tag-0 { opacity: 1 !important; transform: none !important; }
+      .tag-1, .tag-2 { opacity: 0 !important; }
+    }
+  </style>
+
+  <g clip-path="url(#frameClip)">
+    <rect width="760" height="220" fill="#F6F8FA"/>
+    <rect x="440" y="0" width="320" height="220" fill="url(#glowBg)"/>
+    <rect x="0" y="0" width="760" height="4" fill="url(#topBar)"/>
+
+    <!-- Purely decorative analytics illustration (no measurement claims) -->
+    <g aria-hidden="true">
+      <rect x="470" y="24" width="268" height="172" rx="11" fill="#FFFFFF" fill-opacity="0.76" stroke="#E5E9F0" stroke-width="1"/>
+      <g clip-path="url(#chartClip)">
+        <line x1="478" y1="30" x2="478" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="514" y1="30" x2="514" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="550" y1="30" x2="550" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="586" y1="30" x2="586" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="622" y1="30" x2="622" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="658" y1="30" x2="658" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="694" y1="30" x2="694" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="730" y1="30" x2="730" y2="190" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="472" y1="44" x2="736" y2="44" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="472" y1="80" x2="736" y2="80" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="472" y1="116" x2="736" y2="116" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="472" y1="152" x2="736" y2="152" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/><line x1="472" y1="188" x2="736" y2="188" stroke="#E2E8F0" stroke-width="1" opacity="0.55"/>
+        <rect x="482" y="162" width="11" height="20" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.00s"/><rect x="507" y="148" width="11" height="34" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.14s"/><rect x="532" y="156" width="11" height="26" rx="3" fill="url(#barGradB)" opacity="0.24" class="bar-pulse" style="animation-delay:0.28s"/><rect x="557" y="136" width="11" height="46" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.42s"/><rect x="582" y="144" width="11" height="38" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.56s"/><rect x="607" y="124" width="11" height="58" rx="3" fill="url(#barGradB)" opacity="0.24" class="bar-pulse" style="animation-delay:0.70s"/><rect x="632" y="134" width="11" height="48" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.84s"/><rect x="657" y="112" width="11" height="70" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:0.98s"/><rect x="682" y="120" width="11" height="62" rx="3" fill="url(#barGradB)" opacity="0.24" class="bar-pulse" style="animation-delay:1.12s"/><rect x="707" y="100" width="11" height="82" rx="3" fill="url(#barGradA)" opacity="0.24" class="bar-pulse" style="animation-delay:1.26s"/>
+        <path d="M474 160 C495 148, 502 134, 518 134 C540 134, 546 144, 566 144 C588 144, 592 98, 612 98 C634 98, 640 108, 660 108 C680 108, 684 70, 702 70 C714 70, 718 60, 726 56 L726 190 L474 190 Z" fill="url(#areaFill)"/>
+        <path d="M474 170 C498 164, 508 156, 528 156 C552 156, 558 128, 582 128 C606 128, 612 136, 636 136 C662 136, 672 106, 726 92" fill="none" stroke="#0891B2" stroke-width="1.6" opacity="0.62" class="spline-flow"/>
+        <path d="M474 160 C495 148, 502 134, 518 134 C540 134, 546 144, 566 144 C588 144, 592 98, 612 98 C634 98, 640 108, 660 108 C680 108, 684 70, 702 70 C714 70, 718 60, 726 56" fill="none" stroke="url(#lineMain)" stroke-width="2.6" stroke-linecap="round" class="spline-draw"/>
+        <g class="node-pulse" style="animation-delay:0.00s"><circle cx="518" cy="134" r="7" fill="#2563EB" opacity="0.2"/><circle cx="518" cy="134" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/></g><g class="node-pulse" style="animation-delay:0.45s"><circle cx="566" cy="144" r="7" fill="#0891B2" opacity="0.2"/><circle cx="566" cy="144" r="3.6" fill="#FFFFFF" stroke="#0891B2" stroke-width="2"/></g><g class="node-pulse" style="animation-delay:0.90s"><circle cx="612" cy="98" r="7" fill="#2563EB" opacity="0.2"/><circle cx="612" cy="98" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/></g><g class="node-pulse" style="animation-delay:1.35s"><circle cx="660" cy="108" r="7" fill="#0891B2" opacity="0.2"/><circle cx="660" cy="108" r="3.6" fill="#FFFFFF" stroke="#0891B2" stroke-width="2"/></g><g class="node-pulse" style="animation-delay:1.80s"><circle cx="702" cy="70" r="7" fill="#2563EB" opacity="0.2"/><circle cx="702" cy="70" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/></g><g class="node-pulse" style="animation-delay:2.25s"><circle cx="726" cy="56" r="7" fill="#059669" opacity="0.2"/><circle cx="726" cy="56" r="3.6" fill="#FFFFFF" stroke="#059669" stroke-width="2"/></g>
+      </g>
+      <circle cx="486" cy="39" r="3" fill="#2563EB" opacity="0.8"/>
+      <circle cx="497" cy="39" r="3" fill="#0891B2" opacity="0.8"/>
+      <circle cx="508" cy="39" r="3" fill="#059669" opacity="0.8"/>
+    </g>
+
+    <!-- Left Typography Zone -->
+    <rect x="34" y="34" width="239" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <circle cx="50" cy="47" r="3.6" fill="#059669" class="dot-accent"/>
+    <text x="61" y="51" class="hero-badge" fill="#1D4ED8">DATA ANALYTICS PORTFOLIO</text>
+
+    <text x="32" y="108" class="hero-name" fill="#1F2328">Divy Javiya</text>
+    <rect x="34" y="118" width="66" height="3.5" rx="2" fill="url(#topBar)"/>
+
+    <text x="34" y="148" class="tagline tag-0" fill="#1F2328">Data Analytics &amp; Business Insights</text><text x="34" y="148" class="tagline tag-1" fill="#1F2328">Completed Microsoft Excel · Learning Tableau</text><text x="34" y="148" class="tagline tag-2" fill="#1F2328">Dashboards, Patterns &amp; Problem Solving</text>
+    <text x="34" y="176" class="submeta" fill="#59636E">Information Technology Engineering Student</text><text x="34" y="194" class="submeta" fill="#59636E">Turning data into clear business insights</text>
+  </g>
+  <rect x="0.5" y="0.5" width="759" height="219" rx="13.5" fill="none" stroke="#D0D7DE" stroke-width="1"/>
+</svg>

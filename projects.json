@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "description": "Repository classification rules and manual overrides. GitHub repository topics always take precedence over manual overrides. Topic 'portfolio-hide' always has the highest priority.",
+  "topics": {
+    "data_analytics": ["data-analytics"],
+    "web_applications": ["web-app", "web-development"],
+    "featured": ["featured"],
+    "hide": ["portfolio-hide"]
+  },
+  "overrides": {
+    "Meridian-Retail-Analytics": {
+      "category": "data-analytics",
+      "featured": true,
+      "note": "Primary Data Analytics portfolio project"
+    },
+    "InsightFlow": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "restaurant-management-system": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "smart-task-prioritizer": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "django-todolist": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "blog-app-django": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "currency-converter-js": {
+      "category": "web-app",
+      "featured": false,
+      "note": "AI-assisted web application"
+    },
+    "tic-tac-toe-game": {
+      "category": "hide",
+      "note": "Mini-game excluded from main portfolio"
+    },
+    "rock-paper-scissors-game": {
+      "category": "hide",
+      "note": "Mini-game excluded from main portfolio"
+    },
+    "flipkart-frontend-clone-html-css": {
+      "category": "hide",
+      "note": "Frontend clone excluded from main portfolio"
+    },
+    "amazon-frontend-clone-html-css": {
+      "category": "hide",
+      "note": "Frontend clone excluded from main portfolio"
+    },
+    "github-python-mini-projects": {
+      "category": "hide",
+      "note": "Practice collection excluded from main portfolio"
+    }
+  }
+}
