@@ -79,11 +79,11 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/activity-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/activity-light.svg">
-  <img alt="Contribution activity: 44 contributions in the last year, 14 active days, 2 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
+  <img alt="Contribution activity: 45 contributions in the last year, 14 active days, 2 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Last 12 months: <strong>44</strong> contributions &middot; <strong>14</strong> active days &middot; Current streak: <strong>2d</strong> &middot; Longest streak: <strong>4d</strong></sub>
+<sub>Last 12 months: <strong>45</strong> contributions &middot; <strong>14</strong> active days &middot; Current streak: <strong>2d</strong> &middot; Longest streak: <strong>4d</strong></sub>
 
 <p align="center">
 <picture>
