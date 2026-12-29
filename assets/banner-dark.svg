@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" width="760" height="286" role="img" aria-label="Divy Javiya — DATA ANALYTICS">
+  <defs>
+    <linearGradient id="aurumFrame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#201B15"/><stop offset="1" stop-color="#181411"/></linearGradient>
+    <linearGradient id="aurumMetal" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#FF8950"/><stop offset=".48" stop-color="#F5C451"/><stop offset="1" stop-color="#FFE3A0"/></linearGradient>
+    <radialGradient id="aurumHalo"><stop stop-color="#F5C451" stop-opacity=".23"/><stop offset="1" stop-color="#F5C451" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aurumArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F5C451" stop-opacity=".26"/><stop offset="1" stop-color="#F5C451" stop-opacity="0"/></linearGradient>
+    <pattern id="aurumGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#4D3E2B" stroke-opacity=".6" stroke-width=".7"/></pattern>
+    <clipPath id="aurumClip"><rect width="760" height="286" rx="18"/></clipPath>
+  </defs>
+  <style>
+    .hero-name {font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-1.8px}
+    .hero-kicker {font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:1.5px}
+    .hero-tag {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:650;letter-spacing:-.15px}
+    .hero-meta {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:450}
+    .aurum-orbit {transform-origin:610px 143px;animation:aurumOrbit 32s linear infinite}
+    .aurum-orbit-inner {transform-origin:610px 143px;animation:aurumOrbit 23s linear infinite reverse}
+    .aurum-shine {animation:aurumFlow 8s linear infinite}
+    .aurum-pulse {animation:aurumPulse 3.5s ease-in-out infinite}
+    .aurum-column {transform-box:fill-box;transform-origin:bottom;animation:aurumBreathe 5s ease-in-out infinite}
+    @keyframes aurumOrbit {to{transform:rotate(360deg)}}
+    @keyframes aurumFlow {to{stroke-dashoffset:-96}}
+    @keyframes aurumPulse {0%,100%{opacity:.95}50%{opacity:.38}}
+    @keyframes aurumBreathe {0%,100%{transform:scaleY(1)}50%{transform:scaleY(.74)}}
+    .aurum-tag-0 {animation:aurumTag0 12s ease-in-out infinite;}
+@keyframes aurumTag0 {0%,29.33%{opacity:1}33.33%,96%{opacity:0}100%{opacity:1}}
+.aurum-tag-1 {animation:aurumTag1 12s ease-in-out infinite;}
+@keyframes aurumTag1 {0%,33.33%{opacity:0}37.33%,62.67%{opacity:1}66.67%,100%{opacity:0}}
+.aurum-tag-2 {animation:aurumTag2 12s ease-in-out infinite;}
+@keyframes aurumTag2 {0%,66.67%{opacity:0}70.67%,96%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce) {.aurum-orbit,.aurum-orbit-inner,.aurum-shine,.aurum-pulse,.aurum-column,.hero-tag{animation:none!important;transform:none!important}}
+  </style>
+  <g clip-path="url(#aurumClip)">
+    <rect width="760" height="286" fill="url(#aurumFrame)"/>
+    <rect x="450" width="310" height="286" fill="url(#aurumGrid)" opacity=".45"/>
+    <ellipse cx="618" cy="140" rx="205" ry="190" fill="url(#aurumHalo)"/>
+    <path d="M759 22H735V5M759 265H735V282" stroke="#F5C451" stroke-width="1.5" fill="none" opacity=".7"/>
+    <rect x="0" y="0" width="760" height="4" fill="url(#aurumMetal)"/>
+    <g aria-hidden="true">
+      <circle cx="610" cy="143" r="108" fill="none" stroke="#4D3E2B" stroke-width="1"/>
+      <circle cx="610" cy="143" r="94" fill="none" stroke="#F5C451" stroke-width="1" opacity=".24"/>
+      <circle cx="610" cy="143" r="74" fill="none" stroke="#4D3E2B" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle cx="610" cy="143" r="54" fill="none" stroke="#F5C451" stroke-width=".8" opacity=".32"/>
+      <g class="aurum-orbit">
+        <circle cx="610" cy="143" r="108" fill="none" stroke="url(#aurumMetal)" stroke-width="2.6" stroke-dasharray="176 503" stroke-linecap="round"/>
+        <circle cx="610" cy="35" r="4.5" fill="#F5C451"/><circle cx="610" cy="35" r="9" fill="#F5C451" opacity=".19"/>
+      </g>
+      <g class="aurum-orbit-inner"><circle cx="610" cy="143" r="94" fill="none" stroke="#FF8950" stroke-width="1.5" stroke-dasharray="66 525" stroke-linecap="round"/><circle cx="704" cy="143" r="3.4" fill="#FF8950"/></g>
+      <path d="M518 143H702M610 51V235" stroke="#4D3E2B" stroke-width=".8" stroke-dasharray="2 7"/>
+      <g fill="url(#aurumMetal)" opacity=".42">
+        <rect class="aurum-column" x="552" y="168" width="13" height="25" rx="3"/>
+        <rect class="aurum-column" style="animation-delay:.3s" x="574" y="156" width="13" height="37" rx="3"/>
+        <rect class="aurum-column" style="animation-delay:.6s" x="596" y="140" width="13" height="53" rx="3"/>
+        <rect class="aurum-column" style="animation-delay:.9s" x="618" y="149" width="13" height="44" rx="3"/>
+        <rect class="aurum-column" style="animation-delay:1.2s" x="640" y="122" width="13" height="71" rx="3"/>
+        <rect class="aurum-column" style="animation-delay:1.5s" x="662" y="99" width="13" height="94" rx="3"/>
+      </g>
+      <path d="M536 175L558 158L580 164L603 130L625 143L648 108L670 112L685 82V193H536Z" fill="url(#aurumArea)"/>
+      <path d="M536 175L558 158L580 164L603 130L625 143L648 108L670 112L685 82" fill="none" stroke="url(#aurumMetal)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="aurum-shine" d="M536 175L558 158L580 164L603 130L625 143L648 108L670 112L685 82" fill="none" stroke="#FFE3A0" stroke-width="3.1" opacity=".8" stroke-dasharray="10 86" stroke-linecap="round"/>
+      <circle cx="603" cy="130" r="4" fill="#201B15" stroke="#F5C451" stroke-width="2"/>
+      <circle cx="648" cy="108" r="4" fill="#201B15" stroke="#FF8950" stroke-width="2"/>
+      <circle class="aurum-pulse" cx="685" cy="82" r="9" fill="#F5C451" opacity=".3"/><circle cx="685" cy="82" r="4.5" fill="#F5C451"/>
+      <circle cx="507" cy="48" r="2.5" fill="#F5C451" opacity=".7"/><circle cx="718" cy="221" r="2.5" fill="#FF8950" opacity=".7"/>
+    </g>
+    <rect x="34" y="35" width="17" height="2.5" rx="1.25" fill="#F5C451"/>
+    <text x="61" y="40" class="hero-kicker" fill="#F5C451" font-size="12">DATA ANALYTICS</text>
+    <text x="30" y="111" class="hero-name" font-size="51" fill="#FFF5E4">Divy Javiya</text>
+    <rect x="34" y="132" width="72" height="3.5" rx="1.75" fill="url(#aurumMetal)"/>
+    <text x="34" y="169" class="hero-tag aurum-tag-0" opacity="1" font-size="19" fill="#FFF5E4">Data Analytics &amp; Business Insights</text><text x="34" y="169" class="hero-tag aurum-tag-1" opacity="0" font-size="17.2" fill="#FFF5E4">Completed Microsoft Excel · Learning Tableau</text><text x="34" y="169" class="hero-tag aurum-tag-2" opacity="0" font-size="19" fill="#FFF5E4">Dashboards, Patterns &amp; Problem Solving</text>
+    <text x="34" y="204" class="hero-meta" font-size="15" fill="#CFBFA8">Information Technology Engineering Student ·</text><text x="34" y="226" class="hero-meta" font-size="15" fill="#CFBFA8">Turning data into clear business insights</text>
+    <path d="M34 251H451" stroke="#4D3E2B" stroke-width="1"/>
+    <g fill="#F5C451" opacity=".75"><rect x="34" y="261" width="5" height="5" rx="1"/><rect x="44" y="261" width="5" height="5" rx="1" opacity=".5"/><rect x="54" y="261" width="5" height="5" rx="1" opacity=".25"/></g>
+  </g>
+  <rect x=".5" y=".5" width="759" height="285" rx="17.5" fill="none" stroke="#4D3E2B" stroke-width="1"/>
+</svg>

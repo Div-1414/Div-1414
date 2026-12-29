@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "github": {
+    "username": "Div-1414",
+    "profile_repo": "Div-1414",
+    "profile_url": "https://github.com/Div-1414"
+  },
+  "identity": {
+    "full_name": "Divy Javiya",
+    "headline": "Data Analytics",
+    "subheadline": "Information Technology Engineering Student · Turning data into clear business insights",
+    "banner_taglines": [
+      "Data Analytics & Business Insights",
+      "Completed Microsoft Excel · Learning Tableau",
+      "Dashboards, Patterns & Problem Solving"
+    ],
+    "about_me": "I'm Divy Javiya, an Information Technology Engineering student currently pursuing a Data Analytics course. I have completed Microsoft Excel and am currently learning Tableau. I enjoy exploring data, building clear dashboards, and turning numbers into practical business insights — while also solving real-world problems through analysis and lightweight automation."
+  },
+  "personal_info": {
+    "education": "Information Technology Engineering Student",
+    "institution": "LDRP Gandhinagar",
+    "location": "India",
+    "currently_learning": "",
+    "current_interests": "Data analysis, dashboards, business insights, and automation",
+    "career_objective": ""
+  },
+  "social_links": {
+    "github": "https://github.com/Div-1414",
+    "linkedin": "",
+    "email": "javiyadivy660@gmail.com",
+    "resume": "",
+    "tableau_public": "",
+    "kaggle": "",
+    "portfolio": "",
+    "other": []
+  },
+  "ai_disclosure": "The web applications listed below were developed with the assistance of AI tools.",
+  "skills": {
+    "categories": [
+      {
+        "id": "data-analytics",
+        "name": "Data Analytics",
+        "visible": true,
+        "items": [
+          {
+            "name": "Microsoft Excel",
+            "icon": "excel"
+          },
+          {
+            "name": "Tableau Prep",
+            "icon": "tableau-prep"
+          }
+        ]
+      },
+      {
+        "id": "data-visualization",
+        "name": "Data Visualization",
+        "visible": true,
+        "items": [
+          {
+            "name": "Tableau",
+            "icon": "tableau"
+          }
+        ]
+      },
+      {
+        "id": "programming-languages",
+        "name": "Programming Languages",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "databases",
+        "name": "Databases",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "development-tools",
+        "name": "Development Tools",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "ai-tools",
+        "name": "AI Tools",
+        "visible": true,
+        "items": []
+      },
+      {
+        "id": "currently-learning",
+        "name": "Currently Learning",
+        "visible": true,
+        "items": []
+      }
+    ]
+  },
+  "sections": {
+    "banner": true,
+    "about": true,
+    "skills": true,
+    "statistics": true,
+    "data_analytics_projects": true,
+    "web_applications": true,
+    "activity": true,
+    "languages": true,
+    "snake": true,
+    "connect": true,
+    "footer": true
+  },
+  "theme": {
+    "preset": "aurum-orbit",
+    "snake_source": "local",
+    "accent_primary_light": "#966000",
+    "accent_secondary_light": "#B54512",
+    "accent_emerald_light": "#80512A",
+    "accent_primary_dark": "#F5C451",
+    "accent_secondary_dark": "#FF8950",
+    "accent_emerald_dark": "#FFE3A0"
+  }
+}
