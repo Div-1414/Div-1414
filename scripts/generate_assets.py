@@ -272,12 +272,15 @@ def build_banner_svg(profile: dict[str, Any], mode: str) -> str:
             # Each tagline occupies a separate interval, with stable static fallback.
             start = 100 * index / len(tags)
             end = 100 * (index + 1) / len(tags)
-            if index == 0:
-                frames = f'0%,{end-4:.2f}%{{opacity:1}}{end:.2f}%,96%{{opacity:0}}100%{{opacity:1}}'
-            elif index == len(tags) - 1:
-                frames = f'0%,{start:.2f}%{{opacity:0}}{start+4:.2f}%,96%{{opacity:1}}100%{{opacity:0}}'
-            else:
-                frames = f'0%,{start:.2f}%{{opacity:0}}{start+4:.2f}%,{end-4:.2f}%{{opacity:1}}{end:.2f}%,100%{{opacity:0}}'
+            # Non-overlapping fade windows, including the last-to-first wrap.
+            fade = 2.0
+            off_start = '0%' if index == 0 else f'0%,{start:.2f}%'
+            off_end = '100%' if index == len(tags) - 1 else f'{end:.2f}%,100%'
+            frames = (
+                f'{off_start}{{opacity:0}}'
+                f'{start+fade:.2f}%,{end-fade:.2f}%{{opacity:1}}'
+                f'{off_end}{{opacity:0}}'
+            )
             tag_css.append(f'@keyframes aurumTag{index} {{{frames}}}')
     meta_svg = ''.join(f'<text x="34" y="{204+i*22}" class="hero-meta" font-size="{fit(line,15)}" fill="{t["text_muted"]}">{esc(line)}</text>' for i,line in enumerate(short(raw_sub)))
     tokens = {
