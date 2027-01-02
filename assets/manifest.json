@@ -38,10 +38,6 @@
     ],
     "web_applications": [
       {
-        "name": "FitForge",
-        "url": "https://github.com/Div-1414/FitForge"
-      },
-      {
         "name": "InsightFlow",
         "url": "https://github.com/Div-1414/InsightFlow"
       },
@@ -68,15 +64,15 @@
     ]
   },
   "stats": {
-    "public_repos": 15,
-    "selected_portfolio_projects": 9,
+    "public_repos": 14,
+    "selected_portfolio_projects": 8,
     "data_analytics_projects": 2,
-    "web_applications": 7,
+    "web_applications": 6,
     "total_stars": 5,
     "followers": 0,
-    "total_contributions": 62,
-    "active_days": 15,
-    "current_streak": 1,
+    "total_contributions": 45,
+    "active_days": 14,
+    "current_streak": 0,
     "longest_streak": 4
   }
 }

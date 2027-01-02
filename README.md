@@ -47,11 +47,11 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/stats-light.svg">
-  <img alt="Portfolio Overview: 15 public repositories, 9 selected portfolio projects (2 Data Analytics, 7 Web Applications), 5 stars earned, 0 followers." src="assets/statistics/stats-light.svg" width="100%">
+  <img alt="Portfolio Overview: 14 public repositories, 8 selected portfolio projects (2 Data Analytics, 6 Web Applications), 5 stars earned, 0 followers." src="assets/statistics/stats-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Public repositories: <strong>15</strong> &middot; Selected portfolio: <strong>9</strong> (Data Analytics: <strong>2</strong>, Web Apps: <strong>7</strong>) &middot; Stars: <strong>5</strong> &middot; Followers: <strong>0</strong><br>Public repository counts include all public repositories on the account. Selected portfolio counts include only categorized non-fork repositories and exclude the profile repository. Figures reflect the last successful generated snapshot.</sub>
+<sub>Public repositories: <strong>14</strong> &middot; Selected portfolio: <strong>8</strong> (Data Analytics: <strong>2</strong>, Web Apps: <strong>6</strong>) &middot; Stars: <strong>5</strong> &middot; Followers: <strong>0</strong><br>Public repository counts include all public repositories on the account. Selected portfolio counts include only categorized non-fork repositories and exclude the profile repository. Figures reflect the last successful generated snapshot.</sub>
 
 ## Data Analytics Projects
 
@@ -65,7 +65,6 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <sub>The web applications listed below were developed with the assistance of AI tools.</sub>
 
 <!-- WEB_APPLICATIONS:START -->
-- [FitForge](https://github.com/Div-1414/FitForge)
 - [InsightFlow](https://github.com/Div-1414/InsightFlow)
 - [restaurant-management-system](https://github.com/Div-1414/restaurant-management-system)
 - [smart-task-prioritizer](https://github.com/Div-1414/smart-task-prioritizer)
@@ -80,21 +79,21 @@ I'm Divy Javiya, an Information Technology Engineering student currently pursuin
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/activity-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/activity-light.svg">
-  <img alt="Contribution activity: 62 contributions in the last year, 15 active days, 1 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
+  <img alt="Contribution activity: 45 contributions in the last year, 14 active days, 0 day current streak, 4 day longest streak." src="assets/statistics/activity-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Last 12 months: <strong>62</strong> contributions &middot; <strong>15</strong> active days &middot; Current streak: <strong>1d</strong> &middot; Longest streak: <strong>4d</strong></sub>
+<sub>Last 12 months: <strong>45</strong> contributions &middot; <strong>14</strong> active days &middot; Current streak: <strong>0d</strong> &middot; Longest streak: <strong>4d</strong></sub>
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/statistics/languages-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/statistics/languages-light.svg">
-  <img alt="Language distribution across public repositories: JavaScript 38.2%, Python 35.4%, TypeScript 20.0%, CSS 3.8%, HTML 2.5%." src="assets/statistics/languages-light.svg" width="100%">
+  <img alt="Language distribution across public repositories: JavaScript 56.3%, Python 34.5%, CSS 5.5%, HTML 3.6%." src="assets/statistics/languages-light.svg" width="100%">
 </picture>
 </p>
 
-<sub>Languages (public non-fork repos): JavaScript 38.2%, Python 35.4%, TypeScript 20.0%, CSS 3.8%, HTML 2.5%</sub>
+<sub>Languages (public non-fork repos): JavaScript 56.3%, Python 34.5%, CSS 5.5%, HTML 3.6%</sub>
 
 <p align="center">
 <picture>
